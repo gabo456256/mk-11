@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortal Kombat: La Odisea</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Bangers&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mk-red: #800000;
+            --mk-gold: #ffcc00;
+            --mk-blue: #000080;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+            font-family: 'Cinzel', serif;
+            color: white;
+        }
+
+        /* --- Globales y Overlays --- */
+        .full-screen-layer {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+            background-color: black;
+            z-index: 1000;
+        }
+
+        .hidden {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none;
+        }
+
+        /* --- Audio Visualizer (solo para ambientar, puedes quitarlo) --- */
+        #audio-visualizer {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 50px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 5px;
+            box-sizing: border-box;
+            opacity: 0.7;
+            z-index: 1001;
+        }
+
+        .bar {
+            width: 8px;
+            background-color: var(--mk-gold);
+            height: 5px;
+            border-radius: 2px;
+            animation: pulseBar 0.5s infinite alternate;
+        }
+
+        @keyframes pulseBar {
+            from { transform: scaleY(0.5); }
+            to { transform: scaleY(1.5); }
+        }
+
+        /* --- FASE 1: INICIO MK11 --- */
+        #fase1 {
+            background: linear-gradient(to bottom, #1a0000, #330000);
+        }
+
+        .mk-logo {
+            font-family: 'Bangers', cursive;
+            font-size: 8rem;
+            color: var(--mk-gold);
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.8), 0 0 40px rgba(255, 0, 0, 0.6);
+            position: relative;
+            animation: mkPulse 2s infinite alternate;
+            cursor: pointer;
+            border: 4px solid var(--mk-red);
+            padding: 20px 50px;
+            background: rgba(0,0,0,0.6);
+            letter-spacing: 5px;
+        }
+
+        .mk-logo:hover {
+            animation: mkPulse 0.5s infinite alternate;
+            background: rgba(var(--mk-red), 0.8);
+        }
+
+        @keyframes mkPulse {
+            from { transform: scale(1); text-shadow: 0 0 10px var(--mk-gold); }
+            to { transform: scale(1.05); text-shadow: 0 0 30px var(--mk-gold), 0 0 60px var(--mk-red); }
+        }
+
+        .glitch-effect {
+            position: absolute;
+            inset: 0;
+            background: url('https://i.imgur.com/K3t5o5r.png') repeat; /* Imagen de glitch o ruido */
+            opacity: 0.05;
+            animation: glitchAnimation 0.1s infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes glitchAnimation {
+            0% { transform: translate(0, 0); opacity: 0.05; }
+            33% { transform: translate(-2px, 2px); opacity: 0.1; }
+            66% { transform: translate(2px, -2px); opacity: 0.08; }
+            100% { transform: translate(0, 0); opacity: 0.05; }
+        }
+
+        .fatality-text {
+            position: absolute;
+            font-family: 'Bangers', cursive;
+            font-size: 10rem;
+            color: var(--mk-red);
+            text-shadow: 0 0 30px var(--mk-red), 0 0 60px rgba(255, 0, 0, 0.8);
+            transform: scale(0);
+            opacity: 0;
+            animation: fatalityAppear 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1002;
+        }
+
+        @keyframes fatalityAppear {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- FASE 2: LA BATALLA --- */
+        #fase2 {
+            background: #000;
+        }
+
+        .background-fight-img {
+            position: absolute;
+            inset: 0;
+            background: url('scorpion.jpg') center/cover; /* Asegúrate de que esta URL sea correcta */
+            filter: contrast(1.2) brightness(0.7) saturate(1.1);
+            transform: scale(1.05);
+            animation: cinematicPan 20s infinite alternate ease-in-out;
+            z-index: 1;
+        }
+
+        @keyframes cinematicPan {
+            from { transform: scale(1.05) translateX(-2%); }
+            to { transform: scale(1.1) translateX(2%); }
+        }
+
+        .fog-layer-battle {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 100%),
+                        url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+            opacity: 0.3;
+            mix-blend-mode: overlay;
+            z-index: 2;
+        }
+
+        .rain-effect {
+            position: absolute;
+            inset: 0;
+            background: url('https://raw.githubusercontent.com/P337ER/Falling-Rain-Effect/master/rain.png');
+            animation: rainFall .1s linear infinite;
+            opacity: 0.2;
+            z-index: 3;
+        }
+
+        @keyframes rainFall {
+            from { background-position: 0 0; }
+            to { background-position: 10% 100%; }
+        }
+
+        .fire-glow {
+            position: absolute;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 69, 0, 0.25), transparent 70%);
+            mix-blend-mode: screen;
+            animation: flickerGlow 3s infinite alternate;
+            z-index: 4;
+        }
+
+        .ice-glow {
+            position: absolute;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: radial-gradient(circle at 80% 50%, rgba(0, 242, 255, 0.2), transparent 70%);
+            mix-blend-mode: screen;
+            animation: flickerGlow 4s infinite alternate-reverse;
+            z-index: 4;
+        }
+
+        @keyframes flickerGlow {
+            0% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.5; }
+        }
+
+        /* --- FASE 3: VICTORIA & FATALITY --- */
+        #fase3 {
+            background: linear-gradient(to top, #0a0a0a, #1a1a1a);
+            flex-direction: column;
+        }
+
+        .victory-text {
+            font-family: 'Bangers', cursive;
+            font-size: 6rem;
+            color: var(--mk-gold);
+            text-shadow: 0 0 20px var(--mk-gold), 0 0 40px rgba(255, 0, 0, 0.7);
+            margin-bottom: 50px;
+            animation: textPulse 1.5s infinite alternate;
+            opacity: 0; /* Controlado por JS */
+            transform: translateY(-50px); /* Controlado por JS */
+        }
+
+        @keyframes textPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.03); }
+        }
+
+        .fatality-sequence {
+            position: relative;
+            width: 80%;
+            max-width: 800px;
+            height: 400px;
+            background: url('https://pngimg.com/uploads/scorpion_mk/scorpion_mk_PNG46.png') center/contain no-repeat;
+            background-color: rgba(0,0,0,0.6);
+            border: 5px solid var(--mk-red);
+            box-shadow: 0 0 50px var(--mk-red);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Bangers', cursive;
+            font-size: 4rem;
+            color: var(--mk-red);
+            text-shadow: 0 0 15px var(--mk-red);
+            opacity: 0; /* Controlado por JS */
+            transform: scale(0.8); /* Controlado por JS */
+        }
+
+        /* Clase para el temblor de pantalla */
+        .screen-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .final-scorpion-pose {
+            position: absolute;
+            bottom: 0;
+            right: 10%;
+            height: 80%;
+            background: url('https://www.pngmart.com/files/21/Scorpion-Mortal-Kombat-PNG-Transparent-Picture.png') center/contain no-repeat;
+            width: 400px;
+            opacity: 0; /* Controlado por JS */
+            transform: translateX(100%); /* Controlado por JS */
+            filter: drop-shadow(0 0 30px var(--mk-gold));
+        }
+
+        .victory-line {
+            position: absolute;
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            text-align: center;
+            bottom: 15%;
+            width: 100%;
+            color: var(--mk-gold);
+            text-shadow: 0 0 10px var(--mk-gold);
+            opacity: 0;
+            animation: fadeInOut 4s forwards;
+            animation-delay: 2s; /* Aparece después del Fatality */
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="mkMusic" loop>
+        <source src="mk11_fight_theme.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio. Por favor, descarga la música y colócala en la misma carpeta que este archivo.
+    </audio>
+
+    <div id="audio-visualizer" style="display:none;">
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+    </div>
+
+    <div id="fase1" class="full-screen-layer">
+        <div class="glitch-effect"></div>
+        <h1 class="mk-logo" onclick="startMKSequence()">TOCA AQUÍ!</h1>
+        <div id="fatalityText" class="fatality-text">FATALITY!</div>
+    </div>
+
+    <div id="fase2" class="full-screen-layer hidden">
+        <div class="background-fight-img"></div>
+        <div class="fog-layer-battle"></div>
+        <div class="rain-effect"></div>
+        <div class="fire-glow"></div>
+        <div class="ice-glow"></div>
+    </div>
+
+    <div id="fase3" class="full-screen-layer hidden">
+        <h2 class="victory-text" style="opacity:0; transform: translateY(-50px);">SCORPION WINS!</h2>
+        <div class="fatality-sequence" style="opacity:0; transform: scale(0.8);">
+            GET OVER HERE!
+        </div>
+        <div class="final-scorpion-pose" style="opacity:0; transform: translateX(100%);"></div>
+        <p class="victory-line" style="opacity:0;">"Your soul is mine!"</p>
+    </div>
+
+    <script>
+        const mkMusic = document.getElementById('mkMusic');
+        const fatalityText = document.getElementById('fatalityText');
+        const fase1 = document.getElementById('fase1');
+        const fase2 = document.getElementById('fase2');
+        const fase3 = document.getElementById('fase3');
+        const victoryText = fase3.querySelector('.victory-text');
+        const fatalitySequenceDiv = fase3.querySelector('.fatality-sequence');
+        const finalScorpionPose = fase3.querySelector('.final-scorpion-pose');
+        const victoryLine = fase3.querySelector('.victory-line');
+        const audioVisualizer = document.getElementById('audio-visualizer');
+
+        // Audio Context para el visualizador
+        let audioCtx, analyser, dataArray;
+        const numBars = 10;
+
+        function initializeAudioVisualizer() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createMediaElementSource(mkMusic);
+                analyser = audioCtx.createAnalyser();
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                analyser.fftSize = 256;
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                drawVisualizer();
+            }
+        }
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+            analyser.getByteFrequencyData(dataArray);
+
+            const bars = audioVisualizer.querySelectorAll('.bar');
+            const step = Math.floor(dataArray.length / numBars);
+
+            bars.forEach((bar, i) => {
+                const value = dataArray[i * step] / 255; // Normalize to 0-1
+                bar.style.transform = `scaleY(${0.5 + value * 1.5})`; // Scale between 0.5 and 2
+            });
+        }
+
+
+        function startMKSequence() {
+            mkMusic.play();
+            initializeAudioVisualizer(); // Inicia el visualizador
+            audioVisualizer.style.display = 'flex'; // Muestra el visualizador
+
+            // Efecto Fatality inicial
+            fatalityText.style.animation = 'fatalityAppear 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            document.body.classList.add('screen-shake'); // Temblor inicial
+            setTimeout(() => document.body.classList.remove('screen-shake'), 500);
+
+            setTimeout(() => {
+                fase1.classList.add('hidden');
+                fase2.classList.remove('hidden');
+                setTimeout(() => {
+                    // Simula la duración de la pelea antes del Fatality
+                    fase2.classList.add('hidden');
+                    startFatalitySequence();
+                }, 10000); // La pelea dura 10 segundos
+            }, 1500); // 1.5 segundos después de "FATALITY!"
+        }
+
+        function startFatalitySequence() {
+            fase3.classList.remove('hidden');
+
+            // SCORPION WINS!
+            setTimeout(() => {
+                victoryText.style.transition = 'opacity 1s, transform 1s';
+                victoryText.style.opacity = 1;
+                victoryText.style.transform = 'translateY(0)';
